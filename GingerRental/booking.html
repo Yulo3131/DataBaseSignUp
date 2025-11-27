@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Car - GingerRental</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="booking-page">
+  <!-- NAVBAR -->
+  <header>
+    <div class="navbar">
+      <div class="nav-left">
+        <a href="index.html">Home</a>
+        <a href="index.html#cars">Cars</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#contact">Contact</a>
+      </div>
+      <div class="nav-right">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Signup</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- BOOKING FORM -->
+  <section class="booking-section">
+    <h1>Book Your Ride</h1>
+    <p>Fill in the details below to reserve your car.</p>
+
+    <form class="booking-form" action="confirm_booking.php" method="post">
+      <label for="car">Select Car</label>
+      <select id="car" name="car" required>
+        <option value="">-- Choose a car --</option>
+        <option value="Toyota Vios">Toyota Vios - ₱2,000/day</option>
+        <option value="Honda CR-V">Honda CR-V - ₱3,500/day</option>
+        <option value="BMW 3 Series">BMW 3 Series - ₱6,000/day</option>
+      </select>
+
+      <label for="pickup-date">Pickup Date</label>
+      <input type="date" id="pickup-date" name="pickup_date" required>
+
+      <label for="return-date">Return Date</label>
+      <input type="date" id="return-date" name="return_date" required>
+
+      <label for="location">Pickup Location</label>
+      <input type="text" id="location" name="location" placeholder="e.g., Intramuros, Manila" required>
+
+      <label for="payment">Payment Method</label>
+      <select id="payment" name="payment" required>
+        <option value="">-- Select payment option --</option>
+        <option value="credit">Credit/Debit Card</option>
+        <option value="gcash">GCash</option>
+        <option value="cash">Cash on Pickup</option>
+      </select>
+
+      <button type="submit">Confirm Booking</button>
+    </form>
+  </section>
+
+  <footer>
+    &copy; 2025 GingerRental. All rights reserved.
+  </footer>
+</body>
+</html>

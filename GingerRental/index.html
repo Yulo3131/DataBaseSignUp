@@ -1,0 +1,378 @@
+<?php
+<?php
+session_start();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GingerRental - Rent Cars Easily</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+  
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:999; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#fff; padding:1.25rem; border-radius:8px; width:320px; max-width:95%; box-shadow:0 8px 30px rgba(0,0,0,0.25); }
+    .modal-message { display:none; margin-top:.5rem; padding:.5rem .75rem; border-radius:6px; font-size:.95rem; }
+    .modal-message.info { background:#e8f0fe; color:#0b61d1; display:block; }
+    .modal-message.success { background:#e6ffef; color:#117a3b; display:block; }
+    .modal-message.error { background:#ffecec; color:#b22222; display:block; }
+    .no-scroll { overflow:hidden; }
+    .car-container { display:flex; flex-wrap:wrap; gap:1rem; margin-top:1rem; }
+    .car-card { display:flex; flex-direction:column; width:300px; border:1px solid #eee; border-radius:8px; overflow:hidden; background:#fff; }
+    .car-card img{ width:100%; height:160px; object-fit:cover; }
+    .car-card-content{ padding:0.75rem; }
+    .car-card-footer{ padding:.75rem; display:flex; justify-content:flex-end; align-items:center; gap:.5rem; }
+    .rent-btn{ background:#1f4e79; color:#fff; padding:.5rem .75rem; border-radius:6px; text-decoration:none; }
+    .btn{ padding:.4rem .6rem; border-radius:6px; background:#f0f0f0; border:1px solid #ddd; cursor:pointer; }
+  </style>
+</head>
+<body class="home">
+
+<header>
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-left">
+      <a href="#home" class="active">Home</a>
+      <a href="#cars">Cars</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-right">
+      <a href="#" id="openLogin" aria-label="Open login modal">Login</a>
+      <a href="#" id="openSignup" aria-label="Open signup modal">Signup</a>
+    </div>
+  </nav>
+
+  <section id="home" class="hero" role="banner">
+    <h1>Welcome to GingerRental</h1>
+    <p>Experience a smoother, faster, and smarter way to rent cars — anytime, anywhere.</p>
+    <a href="#cars" class="cta-button">Book a Car</a>
+  </section>
+</header>
+
+<main id="main-content">
+  <section id="cars" aria-labelledby="cars-heading">
+    <h2 id="cars-heading">Available Cars</h2>
+
+    <div class="car-container">
+  
+      <article class="car-card">
+        <img src="https://imgcdn.zigwheels.ph/large/gallery/exterior/30/1943/toyota-vios-front-side-view-752875.jpg" alt="Toyota Vios">
+        <div class="car-card-content">
+          <h3>Toyota Vios</h3>
+          <p style="color:#666; font-size:.9rem;">Reliable sedan, great on gas and comfortable for city trips.</p>
+          <div style="margin-top:.5rem; font-weight:700;">₱1,500.00 <small style="font-weight:400;">/day</small></div>
+        </div>
+        <div class="car-card-footer">
+          <a class="rent-btn" href="booking.php?car=Toyota+Vios">Rent Now</a>
+        </div>
+      </article>
+
+      <article class="car-card">
+        <img src="data:image/jpeg;base64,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" alt="Honda CR-V">
+        <div class="car-card-content">
+          <h3>Honda CR-V</h3>
+          <p style="color:#666; font-size:.9rem;">Spacious SUV for family trips with modern features.</p>
+          <div style="margin-top:.5rem; font-weight:700;">₱3,200.00 <small style="font-weight:400;">/day</small></div>
+        </div>
+        <div class="car-card-footer">
+          <a class="rent-btn" href="booking.php?car=Honda+CR-V">Rent Now</a>
+        </div>
+      </article>
+
+      <article class="car-card">
+        <img src="https://imgcdn.zigwheels.ph/large/gallery/exterior/25/717/nissan-nv350-urvan-front-angle-low-view-612406.jpg" alt="Nissan Urvan">
+        <div class="car-card-content">
+          <h3>Nissan Urvan</h3>
+          <p style="color:#666; font-size:.9rem;">Large van ideal for group travels and tours.</p>
+          <div style="margin-top:.5rem; font-weight:700;">₱4,000.00 <small style="font-weight:400;">/day</small></div>
+        </div>
+        <div class="car-card-footer">
+          <a class="rent-btn" href="booking.php?car=Nissan+Urvan">Rent Now</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="about-heading">
+    <h2 id="about-heading">About Us</h2>
+    <p><strong>GingerRental</strong> is your trusted online car rental platform designed to simplify booking and renting cars.</p>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-heading">
+    <h2 id="contact-heading">Contact Us</h2>
+    <ul>
+      <li>Email: <a href="mailto:support@gingerrental.com">support@gingerrental.com</a></li>
+      <li>Phone: <a href="tel:+639158876948">+63 9158 876 948</a></li>
+    </ul>
+  </section>
+</main>
+
+<!-- Login -->
+<div id="loginBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="loginTitle">
+  <div class="modal" role="document">
+    <h2 id="loginTitle">Login</h2>
+    <form id="loginForm" method="post" action="#" novalidate>
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" name="email" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" name="password" minlength="6" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <input type="submit" value="Login" style="padding:.6rem 1rem;">
+    </form>
+    <div id="loginMessage" class="modal-message" role="status" aria-live="polite"></div>
+    <button id="loginClose" class="btn" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Signup -->
+<div id="signupBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="signupTitle">
+  <div class="modal" role="document">
+    <h2 id="signupTitle">Sign up</h2>
+    <form id="signupForm" method="post" action="#" novalidate>
+      <label for="signupFullname">Full name</label>
+      <input type="text" id="signupFullname" name="fullname" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <label for="signupEmail">Email</label>
+      <input type="email" id="signupEmail" name="email" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <label for="signupUsername">Username</label>
+      <input type="text" id="signupUsername" name="username" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <label for="signupPassword">Password</label>
+      <input type="password" id="signupPassword" name="password" minlength="6" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <input type="submit" value="Create account" style="padding:.6rem 1rem;">
+    </form>
+    <div id="signupMessage" class="modal-message" role="status" aria-live="polite"></div>
+    <button id="signupClose" class="btn" type="button">Close</button>
+  </div>
+</div>
+
+<footer role="contentinfo">
+  &copy; 2025 GingerRental. All rights reserved.
+</footer>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const loginBackdrop = $('loginBackdrop'), signupBackdrop = $('signupBackdrop');
+  const loginForm = $('loginForm'), signupForm = $('signupForm');
+  const loginMessage = $('loginMessage'), signupMessage = $('signupMessage');
+
+  document.getElementById('openLogin')?.addEventListener('click', e => { e.preventDefault(); loginBackdrop.classList.add('open'); loginBackdrop.setAttribute('aria-hidden','false'); });
+  document.getElementById('openSignup')?.addEventListener('click', e => { e.preventDefault(); signupBackdrop.classList.add('open'); signupBackdrop.setAttribute('aria-hidden','false'); });
+
+  $('loginClose')?.addEventListener('click', () => { loginBackdrop.classList.remove('open'); loginBackdrop.setAttribute('aria-hidden','true'); loginMessage.style.display='none'; });
+  $('signupClose')?.addEventListener('click', () => { signupBackdrop.classList.remove('open'); signupBackdrop.setAttribute('aria-hidden','true'); signupMessage.style.display='none'; });
+
+  loginForm?.addEventListener('submit', async e => {
+    e.preventDefault();
+    loginMessage.textContent = 'Signing in...'; loginMessage.className = 'modal-message info'; loginMessage.style.display='block';
+    try {
+      const res = await fetch('login.php', { method:'POST', body: new FormData(loginForm), headers: { 'X-Requested-With':'XMLHttpRequest' }});
+      const data = await res.json();
+      if (data.success) { loginMessage.textContent = data.message; loginMessage.className='modal-message success'; setTimeout(()=>location.reload(),700); }
+      else { loginMessage.textContent = data.message; loginMessage.className='modal-message error'; }
+    } catch (err) { loginMessage.textContent = 'Network error'; loginMessage.className='modal-message error'; }
+  });
+
+  signupForm?.addEventListener('submit', async e => {
+    e.preventDefault();
+    signupMessage.textContent = 'Creating account...'; signupMessage.className='modal-message info'; signupMessage.style.display='block';
+    try {
+      const res = await fetch('signup.php', { method:'POST', body: new FormData(signupForm), headers: { 'X-Requested-With':'XMLHttpRequest' }});
+      const data = await res.json();
+      if (data.success) { signupMessage.textContent = data.message; signupMessage.className='modal-message success'; setTimeout(()=>{ signupBackdrop.classList.remove('open'); $('loginEmail').value = $('signupEmail').value; loginBackdrop.classList.add('open'); },700); }
+      else { signupMessage.textContent = data.message; signupMessage.className='modal-message error'; }
+    } catch (err) { signupMessage.textContent = 'Network error'; signupMessage.className='modal-message error'; }
+  });
+})();
+</script>
+</body>
+</html>
+```// filepath: c:\xamppp\htdocs\GingerRental\index.php
+<?php
+session_start();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GingerRental - Rent Cars Easily</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Modal + card minimal styles */
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:999; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#fff; padding:1.25rem; border-radius:8px; width:320px; max-width:95%; box-shadow:0 8px 30px rgba(0,0,0,0.25); }
+    .modal-message { display:none; margin-top:.5rem; padding:.5rem .75rem; border-radius:6px; font-size:.95rem; }
+    .modal-message.info { background:#e8f0fe; color:#0b61d1; display:block; }
+    .modal-message.success { background:#e6ffef; color:#117a3b; display:block; }
+    .modal-message.error { background:#ffecec; color:#b22222; display:block; }
+    .no-scroll { overflow:hidden; }
+    .car-container { display:flex; flex-wrap:wrap; gap:1rem; margin-top:1rem; }
+    .car-card { display:flex; flex-direction:column; width:300px; border:1px solid #eee; border-radius:8px; overflow:hidden; background:#fff; }
+    .car-card img{ width:100%; height:160px; object-fit:cover; }
+    .car-card-content{ padding:0.75rem; }
+    .car-card-footer{ padding:.75rem; display:flex; justify-content:flex-end; align-items:center; gap:.5rem; }
+    .rent-btn{ background:#1f4e79; color:#fff; padding:.5rem .75rem; border-radius:6px; text-decoration:none; }
+    .btn{ padding:.4rem .6rem; border-radius:6px; background:#f0f0f0; border:1px solid #ddd; cursor:pointer; }
+  </style>
+</head>
+<body class="home">
+
+<header>
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-left">
+      <a href="#home" class="active">Home</a>
+      <a href="#cars">Cars</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-right">
+      <a href="#" id="openLogin" aria-label="Open login modal">Login</a>
+      <a href="#" id="openSignup" aria-label="Open signup modal">Signup</a>
+    </div>
+  </nav>
+
+  <section id="home" class="hero" role="banner">
+    <h1>Welcome to GingerRental</h1>
+    <p>Experience a smoother, faster, and smarter way to rent cars — anytime, anywhere.</p>
+    <a href="#cars" class="cta-button">Book a Car</a>
+  </section>
+</header>
+
+<main id="main-content">
+  <section id="cars" aria-labelledby="cars-heading">
+    <h2 id="cars-heading">Available Cars</h2>
+
+    <div class="car-container">
+      <!-- Static car previews (no PHP inside listings) -->
+      <article class="car-card">
+        <img src="images/car1.jpg" alt="Toyota Vios">
+        <div class="car-card-content">
+          <h3>Toyota Vios</h3>
+          <p style="color:#666; font-size:.9rem;">Reliable sedan, great on gas and comfortable for city trips.</p>
+          <div style="margin-top:.5rem; font-weight:700;">₱1,500.00 <small style="font-weight:400;">/day</small></div>
+        </div>
+        <div class="car-card-footer">
+          <a class="rent-btn" href="booking.php?car=Toyota+Vios">Rent Now</a>
+        </div>
+      </article>
+
+      <article class="car-card">
+        <img src="images/car2.jpg" alt="Honda CR-V">
+        <div class="car-card-content">
+          <h3>Honda CR-V</h3>
+          <p style="color:#666; font-size:.9rem;">Spacious SUV for family trips with modern features.</p>
+          <div style="margin-top:.5rem; font-weight:700;">₱3,200.00 <small style="font-weight:400;">/day</small></div>
+        </div>
+        <div class="car-card-footer">
+          <a class="rent-btn" href="booking.php?car=Honda+CR-V">Rent Now</a>
+        </div>
+      </article>
+
+      <article class="car-card">
+        <img src="images/car3.jpg" alt="Nissan Urvan">
+        <div class="car-card-content">
+          <h3>Nissan Urvan</h3>
+          <p style="color:#666; font-size:.9rem;">Large van ideal for group travels and tours.</p>
+          <div style="margin-top:.5rem; font-weight:700;">₱4,000.00 <small style="font-weight:400;">/day</small></div>
+        </div>
+        <div class="car-card-footer">
+          <a class="rent-btn" href="booking.php?car=Nissan+Urvan">Rent Now</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="about-heading">
+    <h2 id="about-heading">About Us</h2>
+    <p><strong>GingerRental</strong> is your trusted online car rental platform designed to simplify booking and renting cars.</p>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-heading">
+    <h2 id="contact-heading">Contact Us</h2>
+    <ul>
+      <li>Email: <a href="mailto:support@gingerrental.com">support@gingerrental.com</a></li>
+      <li>Phone: <a href="tel:+639158876948">+63 9158 876 948</a></li>
+    </ul>
+  </section>
+</main>
+
+<!-- Login modal -->
+<div id="loginBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="loginTitle">
+  <div class="modal" role="document">
+    <h2 id="loginTitle">Login</h2>
+    <form id="loginForm" method="post" action="#" novalidate>
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" name="email" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" name="password" minlength="6" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <input type="submit" value="Login" style="padding:.6rem 1rem;">
+    </form>
+    <div id="loginMessage" class="modal-message" role="status" aria-live="polite"></div>
+    <button id="loginClose" class="btn" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Signup modal -->
+<div id="signupBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="signupTitle">
+  <div class="modal" role="document">
+    <h2 id="signupTitle">Sign up</h2>
+    <form id="signupForm" method="post" action="#" novalidate>
+      <label for="signupFullname">Full name</label>
+      <input type="text" id="signupFullname" name="fullname" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <label for="signupEmail">Email</label>
+      <input type="email" id="signupEmail" name="email" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <label for="signupUsername">Username</label>
+      <input type="text" id="signupUsername" name="username" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <label for="signupPassword">Password</label>
+      <input type="password" id="signupPassword" name="password" minlength="6" required style="width:100%;padding:.5rem;margin:.25rem 0;border:1px solid #ddd;border-radius:6px;">
+      <input type="submit" value="Create account" style="padding:.6rem 1rem;">
+    </form>
+    <div id="signupMessage" class="modal-message" role="status" aria-live="polite"></div>
+    <button id="signupClose" class="btn" type="button">Close</button>
+  </div>
+</div>
+
+<footer role="contentinfo">
+  &copy; 2025 GingerRental. All rights reserved.
+</footer>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const loginBackdrop = $('loginBackdrop'), signupBackdrop = $('signupBackdrop');
+  const loginForm = $('loginForm'), signupForm = $('signupForm');
+  const loginMessage = $('loginMessage'), signupMessage = $('signupMessage');
+
+  document.getElementById('openLogin')?.addEventListener('click', e => { e.preventDefault(); loginBackdrop.classList.add('open'); loginBackdrop.setAttribute('aria-hidden','false'); });
+  document.getElementById('openSignup')?.addEventListener('click', e => { e.preventDefault(); signupBackdrop.classList.add('open'); signupBackdrop.setAttribute('aria-hidden','false'); });
+
+  $('loginClose')?.addEventListener('click', () => { loginBackdrop.classList.remove('open'); loginBackdrop.setAttribute('aria-hidden','true'); loginMessage.style.display='none'; });
+  $('signupClose')?.addEventListener('click', () => { signupBackdrop.classList.remove('open'); signupBackdrop.setAttribute('aria-hidden','true'); signupMessage.style.display='none'; });
+
+  loginForm?.addEventListener('submit', async e => {
+    e.preventDefault();
+    loginMessage.textContent = 'Signing in...'; loginMessage.className = 'modal-message info'; loginMessage.style.display='block';
+    try {
+      const res = await fetch('login.php', { method:'POST', body: new FormData(loginForm), headers: { 'X-Requested-With':'XMLHttpRequest' }});
+      const data = await res.json();
+      if (data.success) { loginMessage.textContent = data.message; loginMessage.className='modal-message success'; setTimeout(()=>location.reload(),700); }
+      else { loginMessage.textContent = data.message; loginMessage.className='modal-message error'; }
+    } catch (err) { loginMessage.textContent = 'Network error'; loginMessage.className='modal-message error'; }
+  });
+
+  signupForm?.addEventListener('submit', async e => {
+    e.preventDefault();
+    signupMessage.textContent = 'Creating account...'; signupMessage.className='modal-message info'; signupMessage.style.display='block';
+    try {
+      const res = await fetch('signup.php', { method:'POST', body: new FormData(signupForm), headers: { 'X-Requested-With':'XMLHttpRequest' }});
+      const data = await res.json();
+      if (data.success) { signupMessage.textContent = data.message; signupMessage.className='modal-message success'; setTimeout(()=>{ signupBackdrop.classList.remove('open'); $('loginEmail').value = $('signupEmail').value; loginBackdrop.classList.add('open'); },700); }
+      else { signupMessage.textContent = data.message; signupMessage.className='modal-message error'; }
+    } catch (err) { signupMessage.textContent = 'Network error'; signupMessage.className='modal-message error'; }
+  });
+})();
+</script>
+</body>
+</html>
